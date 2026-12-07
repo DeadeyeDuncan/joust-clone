@@ -79,7 +79,7 @@
         <tr class="queued">
           <td class="key">M0</td>
           <td><strong>Verification spike</strong><br><span class="muted">Prove every engine assumption by execution before planning M1.</span></td>
-          <td class="state">findings recorded</td>
+          <td class="state">complete; 9/9 findings held</td>
         </tr>
         <tr class="queued">
           <td class="key">M1</td>
@@ -113,7 +113,7 @@
         <article class="finding held">
           <header><span class="fid">F1</span><h3>Project creation</h3>
           <span class="badge held">held</span></header>
-          <p>&quot;G:/UnityEditors/6000.5.10f1/Editor/Unity.exe&quot; -createProject &quot;I:/Joust/unity/JoustUnity&quot; \   -batchmode -quit -nographics -logFile &quot;I:/Joust/unity/artifacts/create.log&quot;</p>
+          <p>Unity 6000.5.10f1 creates a complete project headlessly with -createProject -batchmode -quit -nographics; no Unity Hub is needed. The default manifest lacks com.unity.test-framework, so F3 adds it.</p>
         </article>
         <article class="finding held">
           <header><span class="fid">F2</span><h3>URP activation</h3>
@@ -123,55 +123,54 @@
         <article class="finding held">
           <header><span class="fid">F3</span><h3>Headless EditMode tests</h3>
           <span class="badge held">held</span></header>
-          <p>Setup. com.unity.test-framework@1.7.0 added to the manifest (see F1 — it is not in the default project). Joust.Runtime and Joust.Tests.EditMode assembly definitions created, seven tests written against Joust.Combat.JoustResolver.Resolve.</p>
+          <p>Headless EditMode tests pass (7/7), but -runTests exits 0 even when compilation fails. unity/tools/run-unity-tests.ps1 now gates on the results XML, never the process exit code.</p>
         </article>
         <article class="finding held">
           <header><span class="fid">F4</span><h3>Headless PlayMode tests</h3>
           <span class="badge held">held</span></header>
-          <p>Setup. com.unity.inputsystem@1.20.0 added and ProjectSettings.asset activeInputHandler changed from 0 (old input manager) to 1 (new Input System only), edited directly in the settings asset before the editor was launched, so no interactive restart prompt was involved. A PlayMode assembly and one physics smoke test were added: a Rigidbody with useGravity disabled, driven by AddForce(ForceMode.Acceleration) across 30…</p>
+          <p>Headless PlayMode tests run when -batchmode is passed without -nographics; the physics smoke test passes. Input System 1.20.0 was used because the editor's floor is above the plan's 1.14.2 pin.</p>
         </article>
         <article class="finding held">
           <header><span class="fid">F5</span><h3>Arcade flight feel</h3>
           <span class="badge held">held</span></header>
-          <p>Verdict: HELD - tuned and accepted during M1, 2026-08-29.</p>
+          <p>The M0 baseline felt too floaty in the M1 build. Accepted values: gravity 36, flap impulse 8.5, thrust 20, max speed 12, air drag 1.4, ground skid 27, stored in Assets/Data/TuningProfile.asset.</p>
         </article>
         <article class="finding held">
           <header><span class="fid">F6</span><h3>Lance-height resolution and double-resolution hazard</h3>
           <span class="badge held">held</span></header>
-          <p>The hazard. OnTriggerEnter fires on both colliders of a pair, so a naive handler resolves the same duel twice and can kill both riders. The plan proposed checking this by watching the console for duplicate log lines. That is not evidence, so it was replaced with automated tests.</p>
+          <p>OnTriggerEnter fires on both colliders, so only the participant with the lower entity id resolves a duel. PlayMode tests confirm one overlap gives exactly one resolution, won by the higher lance.</p>
         </article>
         <article class="finding held">
           <header><span class="fid">F7</span><h3>Screen wrap</h3>
           <span class="badge held">held</span></header>
-          <p>What was built. ScreenWrapPrototype teleports an entity across the arena bounds and maintains a ghost copy near the seam so the crossing is not visible as a pop. The wrap arithmetic was pulled out as a pure static method, WrapX(float x, float halfWidth), so it is testable without physics or a scene.</p>
+          <p>ScreenWrapPrototype wraps riders across the arena edge and keeps a ghost copy at the seam. The WrapX arithmetic is covered by six EditMode tests; whether the ghost hides the seam visually is still pending.</p>
         </article>
         <article class="finding held">
           <header><span class="fid">F8</span><h3>Asset pack import and animation</h3>
           <span class="badge held">held</span></header>
-          <p>Assets/Editor/ScreenshotTool.cs renders a scene camera to a PNG from the command line, with -scene, -output, -width and -height arguments. It must run without -nographics: rendering needs a graphics device even when no window is shown.</p>
+          <p>Kenney CC0 kits import and render correctly under URP but were rejected as too toy-like. The gritty look uses CC0 Poly Haven textures and HDRIs fetched through its API. ScreenshotTool captures scenes to PNG from the command line.</p>
         </article>
         <article class="finding held">
           <header><span class="fid">F9</span><h3>Windows player build</h3>
           <span class="badge held">held</span></header>
-          <p>IL2CPP is not installed, despite appearances. The first build failed:</p>
+          <p>A Windows player builds headlessly on Mono (111.2 MB, D3D12). IL2CPP is not installed as a build module, and the built player has not yet had a user smoke test.</p>
         </article>
 
   <h2>Screenshots</h2>
-  <figure><img src="shots/m0-arena.png" alt="m0-arena.png" loading="lazy"><figcaption>m0-arena.png</figcaption></figure>
-<figure><img src="shots/m0-gritty.png" alt="m0-gritty.png" loading="lazy"><figcaption>m0-gritty.png</figcaption></figure>
-<figure><img src="shots/m0-spike-scene.png" alt="m0-spike-scene.png" loading="lazy"><figcaption>m0-spike-scene.png</figcaption></figure>
-<figure><img src="shots/m1-game.png" alt="m1-game.png" loading="lazy"><figcaption>m1-game.png</figcaption></figure>
-<figure><img src="shots/m1-models.png" alt="m1-models.png" loading="lazy"><figcaption>m1-models.png</figcaption></figure>
-<figure><img src="shots/m2-loop.png" alt="m2-loop.png" loading="lazy"><figcaption>m2-loop.png</figcaption></figure>
+  <figure><img src="shots/m0-spike-scene.png" alt="M0 spike scene: URP sky, lit capsules and platforms, proving URP renders (F8)." loading="lazy"><figcaption>M0 spike scene: URP sky, lit capsules and platforms, proving URP renders (F8).</figcaption></figure>
+<figure><img src="shots/m0-arena.png" alt="M0 arena built from Kenney CC0 kits. Imported cleanly, rejected as too toy-like (F8)." loading="lazy"><figcaption>M0 arena built from Kenney CC0 kits. Imported cleanly, rejected as too toy-like (F8).</figcaption></figure>
+<figure><img src="shots/m0-gritty.png" alt="M0 gritty arena: procedural rock platforms over lava under a night sky." loading="lazy"><figcaption>M0 gritty arena: procedural rock platforms over lava under a night sky.</figcaption></figure>
+<figure><img src="shots/m1-game.png" alt="M1 core loop in the gritty arena with placeholder riders." loading="lazy"><figcaption>M1 core loop in the gritty arena with placeholder riders.</figcaption></figure>
+<figure><img src="shots/m1-models.png" alt="M1 with real mount and rider models." loading="lazy"><figcaption>M1 with real mount and rider models.</figcaption></figure>
+<figure><img src="shots/m2-loop.png" alt="M2 game-loop capture of the arena (no riders on screen in this frame)." loading="lazy"><figcaption>M2 game-loop capture of the arena (no riders on screen in this frame).</figcaption></figure>
 
   <h2>Recent commits</h2>
-  <ul class="commits"><li><code>38d16bb docs: align progress subtree with published Pages history</code></li>
-<li><code>838c13a docs: align progress subtree with published Pages history</code></li>
+  <ul class="commits"><li><code>680b857 docs: count accepted F5 finding in progress page</code></li>
+<li><code>38d16bb docs: align progress subtree with published Pages history</code></li>
 <li><code>8bda83f docs: update Unity progress and pending verification</code></li>
 <li><code>00f0b22 fix(docs): retain progress screenshots and update milestone status</code></li>
 <li><code>1b07de2 docs: explain Python and Unity branches and progress</code></li>
 <li><code>b1af5ae test: integration tests for the loop, and three bugs they caught</code></li>
-<li><code>9a505c4 test: integration tests for the loop, and three bugs they caught</code></li>
 <li><code>75135cb feat: wire the full game loop</code></li>
 <li><code>b679258 feat: three tiers that differ by decision, not just speed</code></li>
 <li><code>79f8b68 feat: wave clear, composition and survival bonus</code></li>
@@ -179,10 +178,11 @@
 <li><code>d46c7cf feat: enemy definitions as data</code></li>
 <li><code>8c16755 feat: eggs spawn from unseated riders</code></li>
 <li><code>4596ddf build: run EditMode tests headless</code></li>
-<li><code>9586fa1 feat: real mount and rider models</code></li></ul>
+<li><code>9586fa1 feat: real mount and rider models</code></li>
+<li><code>ba8292f build: scriptable CC0 model fetching via Poly Pizza</code></li></ul>
 
   <footer>
-    Generated from the repository by <code>unity/tools/build-progress-site.py</code>.
+    Generated from the repository by <code>unity/tools/build-progress-site.py</code>; finding summaries and screenshot captions edited by hand.
     Source: <a href="https://github.com/DeadeyeDuncan/joust-clone">DeadeyeDuncan/joust-clone</a>.
   </footer>
 </div>
